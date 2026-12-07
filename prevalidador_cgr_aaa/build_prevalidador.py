@@ -394,7 +394,7 @@ CAT = {c[0]: c for c in CATALOGO}
 # ---------------------------------------------------------------------------
 # ESTILOS
 # ---------------------------------------------------------------------------
-FN = "Arial"
+FN = "Times New Roman"
 
 
 def font(size=9, bold=False, color="000000", italic=False):
@@ -800,6 +800,10 @@ def build_parametros(ctx):
         ws.cell(row=r, column=lb + 3, value="Parametrizar con los techos de la Res. CRA 720/2015 actualizados "
                                              "para la vigencia; en blanco = no se evalúa.")
         ctx.reg["m6lim"][comp] = (f"PARAMETROS!${CL(lb + 1)}${r}", f"PARAMETROS!${CL(lb + 2)}${r}")
+    for row in ws.iter_rows():
+        for cell in row:
+            if cell.value is not None and cell.font.name != FN:
+                cell.font = font(9)
     ws.sheet_state = "hidden"
     protect(ws)
     return ws
