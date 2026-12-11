@@ -394,25 +394,32 @@ CAT = {c[0]: c for c in CATALOGO}
 # ---------------------------------------------------------------------------
 # ESTILOS
 # ---------------------------------------------------------------------------
-FN = "Times New Roman"
+FN = "Arial Narrow"
+
+# Paleta institucional (verde CGR). Cambiar aquí para ajustar el tono exacto del manual de identidad.
+VERDE_OSC = "003D2B"     # banda de título
+VERDE_INST = "00573F"    # verde institucional: encabezados y títulos de sección
+VERDE_MED = "2E7D5B"     # pestañas de captura y acentos
+VERDE_CLARO = "E3F1EA"   # etiquetas pre-impresas
+DORADO = "C9A227"        # línea de acento bajo el título
 
 
-def font(size=9, bold=False, color="000000", italic=False):
+def font(size=10, bold=False, color="000000", italic=False):
     return Font(name=FN, size=size, bold=bold, color=color, italic=italic)
 
 
-THIN = Side(style="thin", color="8C8C8C")
-MED = Side(style="medium", color="7F6000")
+THIN = Side(style="thin", color="B4C7BC")
+MED = Side(style="medium", color="BF9000")
 BORDER = Border(left=THIN, right=THIN, top=THIN, bottom=THIN)
 BORDER_IN = Border(left=MED, right=MED, top=MED, bottom=MED)
 FILL_IN = PatternFill("solid", fgColor="FFF9C4")      # amarillo claro: diligenciable
 FILL_CALC = PatternFill("solid", fgColor="F2F2F2")    # gris: calculado
-FILL_LBL = PatternFill("solid", fgColor="DDEBF7")     # azul claro: etiqueta pre-impresa
-FILL_HDR = PatternFill("solid", fgColor="1F3864")     # encabezado
+FILL_LBL = PatternFill("solid", fgColor=VERDE_CLARO)  # verde claro: etiqueta pre-impresa
+FILL_HDR = PatternFill("solid", fgColor=VERDE_INST)     # encabezado
 FILL_HDR_IN = PatternFill("solid", fgColor="7F6000")  # encabezado de columna diligenciable
 FILL_HDR_CHK = PatternFill("solid", fgColor="595959")  # encabezado de regla
 FILL_NA = PatternFill("solid", fgColor="BFBFBF")
-FILL_TITLE = PatternFill("solid", fgColor="0B2545")
+FILL_TITLE = PatternFill("solid", fgColor=VERDE_OSC)
 FILL_WARN = PatternFill("solid", fgColor="C00000")
 LOCK = Protection(locked=True, hidden=False)
 UNLOCK = Protection(locked=False, hidden=False)
@@ -466,10 +473,13 @@ def title_block(ctx, ws, title, subtitle, ncols):
     ws.merge_cells(f"A1:{last}1")
     c = ws["A1"]
     c.value = f"CONTRALORÍA GENERAL DE LA REPÚBLICA · PREVALIDADOR AAA · {title}"
-    c.font = font(12, True, "FFFFFF")
+    c.font = font(15, True, "FFFFFF")
     c.fill = FILL_TITLE
-    c.alignment = Alignment(vertical="center")
-    ws.row_dimensions[1].height = 24
+    c.alignment = Alignment(vertical="center", indent=1)
+    c.border = Border(bottom=Side(style="thick", color=DORADO))
+    for j in range(1, ncols + 1):
+        ws.cell(row=1, column=j).border = Border(bottom=Side(style="thick", color=DORADO))
+    ws.row_dimensions[1].height = 34
     ws.merge_cells(f"A2:{last}2")
     c = ws["A2"]
     if ctx.example:
@@ -479,15 +489,15 @@ def title_block(ctx, ws, title, subtitle, ncols):
         c.fill = FILL_WARN
     else:
         c.value = subtitle
-        c.font = font(9, False, "1F3864", italic=True)
+        c.font = font(10, False, VERDE_INST, italic=True)
     c.alignment = WRAP
     ws.row_dimensions[2].height = 30
     ws.merge_cells(f"A3:{last}3")
     c = ws["A3"]
-    c.value = ("Convenciones: AMARILLO = casilla diligenciable · AZUL = etiqueta pre-impresa (bloqueada) · "
+    c.value = ("Convenciones: AMARILLO = casilla diligenciable · VERDE CLARO = etiqueta pre-impresa (bloqueada) · "
                "GRIS = cálculo automático (bloqueado) · columnas H-xx = reglas de prevalidación (muestran el código "
                "de hallazgo cuando la regla se incumple) · Semáforo: ROJO severidad Alta, AMARILLO Media/Baja, VERDE sin hallazgos.")
-    c.font = font(8, False, "404040", italic=True)
+    c.font = font(9, False, "3A4A42", italic=True)
     c.alignment = WRAP
     ws.row_dimensions[3].height = 26
 
@@ -555,7 +565,8 @@ def style_input(cell, fmt=None):
     cell.fill = FILL_IN
     cell.border = BORDER_IN
     cell.protection = UNLOCK
-    cell.font = font(9, color="0000FF")
+    cell.font = font(10, color="000000")
+    cell.alignment = Alignment(vertical="center")
     if fmt:
         cell.number_format = fmt
 
@@ -574,7 +585,8 @@ def style_label(cell, fmt=None):
     cell.fill = FILL_LBL
     cell.border = BORDER
     cell.protection = LOCK
-    cell.font = font(9)
+    cell.font = font(10)
+    cell.alignment = Alignment(vertical="center")
     if fmt:
         cell.number_format = fmt
 
@@ -619,7 +631,7 @@ def build_table(ctx, ws, hdr_row, first_row, n_rows, cols, row_info=None, start_
         hc.value = col["header"]
         kind = col["kind"]
         hc.fill = {"input": FILL_HDR_IN, "check": FILL_HDR_CHK}.get(kind, FILL_HDR)
-        hc.font = font(8, True, "FFFFFF")
+        hc.font = font(9, True, "FFFFFF")
         hc.alignment = CENTER
         hc.border = BORDER
         hc.protection = LOCK
@@ -815,7 +827,7 @@ def build_parametros(ctx):
 def build_m0(ctx):
     wb = ctx.wb
     ws = wb.create_sheet("M0_IDENTIFICACION")
-    ws.sheet_properties.tabColor = "2F5597"
+    ws.sheet_properties.tabColor = VERDE_MED
     title_block(ctx, ws, "M0 – IDENTIFICACIÓN DEL PRESTADOR",
                 "Diligencie únicamente las casillas amarillas de la columna C. La columna E valida cada campo.", 5)
     set_widths(ws, {"A": 4, "B": 42, "C": 44, "D": 58, "E": 30})
@@ -959,7 +971,7 @@ def build_m0(ctx):
     # tabla de reglas M0
     rt = ra + 3
     ws[f"B{rt - 1}"] = "REGLAS DE PREVALIDACIÓN DEL MÓDULO M0 (cálculo automático)"
-    ws[f"B{rt - 1}"].font = font(10, True, "1F3864")
+    ws[f"B{rt - 1}"].font = font(12, True, VERDE_INST)
     for j, h in enumerate(["Código", "Descripción", "Ocurrencias", "Estado"]):
         cc = ws.cell(row=rt, column=2 + j, value=h)
         cc.font = font(9, True, "FFFFFF")
@@ -997,7 +1009,7 @@ def build_m0(ctx):
 # ---------------------------------------------------------------------------
 def build_m1(ctx):
     ws = ctx.wb.create_sheet("M1_PRESUPUESTO")
-    ws.sheet_properties.tabColor = "548235"
+    ws.sheet_properties.tabColor = VERDE_MED
     combos = [(s, v, rb) for s in SERVICIOS for v in VIGENCIAS for rb in RUBROS]
     n = len(combos)
     fr, hr = 6, 5
@@ -1083,7 +1095,7 @@ def build_m1(ctx):
     ]
     cols2.append({"key": "SEM", "header": "Semáforo", "kind": "sem", "width": 10,
                   "f": lambda r, d, i: sem_formula(r, d, f'AND({d["ING"]}{r}=0,{d["GAS"]}{r}=0)', [("C7", "H-M1-07")])})
-    ws.cell(row=4, column=sc, value="RESUMEN DE EQUILIBRIO PRESUPUESTAL POR SERVICIO Y VIGENCIA (calculado)").font = font(10, True, "1F3864")
+    ws.cell(row=4, column=sc, value="RESUMEN DE EQUILIBRIO PRESUPUESTAL POR SERVICIO Y VIGENCIA (calculado)").font = font(12, True, VERDE_INST)
     d = build_table(ctx, ws, hr, fr, len(combos2), cols2, start_col=sc)
     l2 = fr + len(combos2) - 1
     ctx.src["H-M1-07"] = {"sheet": "M1_PRESUPUESTO", "code": f"${d['C7']}${fr}:${d['C7']}${l2}",
@@ -1097,7 +1109,7 @@ def build_m1(ctx):
 # ---------------------------------------------------------------------------
 def build_m2(ctx):
     ws = ctx.wb.create_sheet("M2_TARIFAS")
-    ws.sheet_properties.tabColor = "BF8F00"
+    ws.sheet_properties.tabColor = VERDE_MED
     MONP = ("dec", 0, 1e9)
     # --- 2A
     comb_a = [(s, v) for s in SERV_AA for v in VIGENCIAS]
@@ -1145,7 +1157,7 @@ def build_m2(ctx):
                 "2A: costos de referencia de acueducto y alcantarillado. 2C: tarifas por segmento (los tres servicios). "
                 "Los componentes del costo de aseo (CFT, CCS, CLUS, CBLS, CVNA, CVA) se capturan en M6 y se cruzan aquí.", 27)
     ws["A5"] = "2A. COSTOS DE REFERENCIA Y TARIFA ADOPTADA – ACUEDUCTO Y ALCANTARILLADO (tarifa vigente al cierre de cada vigencia)"
-    ws["A5"].font = font(10, True, "1F3864")
+    ws["A5"].font = font(12, True, VERDE_INST)
     ca = build_table(ctx, ws, hr_a, fr_a, len(comb_a), cols_a)
     la = fr_a + len(comb_a) - 1
     for k, code in ch_a:
@@ -1166,7 +1178,7 @@ def build_m2(ctx):
     fr_c = hr_c + 1
     ws[f"A{hr_c - 1}"] = ("2C. TARIFAS POR SEGMENTO (residencial estratos 1–6, comercial, industrial, oficial, especial y "
                           "aforado). Factor: negativo = subsidio, positivo = contribución (ej.: −50 % ó 60 %).")
-    ws[f"A{hr_c - 1}"].font = font(10, True, "1F3864")
+    ws[f"A{hr_c - 1}"].font = font(12, True, VERDE_INST)
     m6 = "M6_ASEO"
 
     def cf_ref(r, c, i):
@@ -1262,7 +1274,7 @@ def build_m2(ctx):
 # ---------------------------------------------------------------------------
 def build_m3(ctx):
     ws = ctx.wb.create_sheet("M3_SUBSIDIOS")
-    ws.sheet_properties.tabColor = "C55A11"
+    ws.sheet_properties.tabColor = VERDE_MED
     comb = [(s, v, g) for s in SERVICIOS for v in VIGENCIAS for g in SEG_NAMES]
     hr, fr = 5, 6
     MON = ("dec", 0, 1e15)
@@ -1324,7 +1336,7 @@ def build_m3(ctx):
          "f": lambda r, d, i: (f'=IF(AND({d["SUB"]}{r}=0,{d["CTB"]}{r}=0),"SIN DATOS",IF({d["BAL"]}{r}>=0,'
                                f'"SUPERÁVIT: giro al FSRI","DÉFICIT: requiere transferencia FSRI/SGP (ver H-X-02)"))')},
     ]
-    ws.cell(row=4, column=sc, value="BALANCE DEL FONDO DE SOLIDARIDAD POR SERVICIO Y VIGENCIA (calculado)").font = font(10, True, "1F3864")
+    ws.cell(row=4, column=sc, value="BALANCE DEL FONDO DE SOLIDARIDAD POR SERVICIO Y VIGENCIA (calculado)").font = font(12, True, VERDE_INST)
     d = build_table(ctx, ws, hr, fr, len(comb2), cols2, start_col=sc)
     ctx.reg["m3sum"] = {"c": d, "rows": {k: fr + i for i, k in enumerate(comb2)}}
     ws.freeze_panes = ws[f"E{fr}"]
@@ -1339,7 +1351,7 @@ M4_ROWS = 2000
 
 def build_m4(ctx):
     ws = ctx.wb.create_sheet("M4_EEFF")
-    ws.sheet_properties.tabColor = "7030A0"
+    ws.sheet_properties.tabColor = VERDE_MED
     hr, fr = 5, 6
     n = M4_ROWS
     VAL = ("dec", -1e15, 1e15)
@@ -1458,7 +1470,7 @@ def build_m4(ctx):
     cols2.append({"key": "SEM", "header": "Semáforo", "kind": "sem", "width": 10,
                   "f": lambda r, d, i: sem_formula(r, d, f'{d["REG"]}{r}=0', ch2)})
     ws.cell(row=4, column=sc, value=("AGREGADOS POR CONCEPTO, ECUACIÓN CONTABLE Y SEPARACIÓN CONTABLE POR SERVICIO "
-                                     "(calculado – fuente de M5)")).font = font(10, True, "1F3864")
+                                     "(calculado – fuente de M5)")).font = font(12, True, VERDE_INST)
     d = build_table(ctx, ws, hr, fr, len(comb), cols2, start_col=sc)
     l2 = fr + len(comb) - 1
     for k, code in ch2:
@@ -1474,7 +1486,7 @@ def build_m4(ctx):
 # ---------------------------------------------------------------------------
 def build_m5(ctx):
     ws = ctx.wb.create_sheet("M5_INDICADORES")
-    ws.sheet_properties.tabColor = "002060"
+    ws.sheet_properties.tabColor = VERDE_INST
     sm = ctx.reg["m4sum"]
     d = sm["c"]
     ir, ic = ctx.reg["ind_rows"], ctx.reg["ind_cols"]
@@ -1564,7 +1576,7 @@ def build_m5(ctx):
 # ---------------------------------------------------------------------------
 def build_m6(ctx):
     ws = ctx.wb.create_sheet("M6_ASEO")
-    ws.sheet_properties.tabColor = "375623"
+    ws.sheet_properties.tabColor = VERDE_MED
     hr, fr = 6, 7
     MONP = ("dec", 0, 1e9)
     comp = lambda key, h, note: {"key": key, "header": h, "kind": "input", "width": 11, "fmt": FMT_DEC, "dv": MONP,
@@ -1670,7 +1682,7 @@ def build_m6(ctx):
 # ---------------------------------------------------------------------------
 def build_m7(ctx):
     ws = ctx.wb.create_sheet("M7_OPERATIVOS")
-    ws.sheet_properties.tabColor = "1F4E78"
+    ws.sheet_properties.tabColor = VERDE_MED
     comb = [(s, v) for s in SERVICIOS for v in VIGENCIAS]
     hr, fr = 5, 6
     srv = lambda i: comb[i][0]
@@ -1776,11 +1788,11 @@ SCOPE_CODE = {"H-M2-01": SERV_AA, "H-M2-02": SERV_AA, "H-M2-03": SERV_AA, "H-M4-
 def build_m8(ctx):
     wb = ctx.wb
     ws = wb.create_sheet("M8_RESULTADOS")
-    ws.sheet_properties.tabColor = "C00000"
+    ws.sheet_properties.tabColor = VERDE_INST
     title_block(ctx, ws, "M8 – RESULTADOS Y HALLAZGOS (100 % calculado)",
                 "Panel de control: conclusión de prevalidez, semáforo por módulo y servicio, hallazgos presentados, "
                 "catálogo con ocurrencias por vigencia, completitud y cruces entre módulos.", 16)
-    set_widths(ws, {"A": 13, "B": 22, "C": 14, "D": 46, "E": 36, "F": 10, "G": 36, "H": 10, "I": 8, "J": 8, "K": 8,
+    set_widths(ws, {"A": 24, "B": 26, "C": 14, "D": 46, "E": 36, "F": 10, "G": 36, "H": 10, "I": 8, "J": 8, "K": 8,
                     "L": 8, "M": 8, "N": 16, "O": 9, "P": 4})
     m0, m1, m2a, m2c, m3, m4, m4s, m6, m7 = (ctx.reg[k] for k in ("m0", "m1", "m2a", "m2c", "m3", "m4", "m4sum",
                                                                   "m6", "m7"))
@@ -1841,7 +1853,7 @@ def build_m8(ctx):
 
     # ---------- A. Identificación ----------
     ws[f"A{r_id - 1}"] = "A. IDENTIFICACIÓN"
-    ws[f"A{r_id - 1}"].font = font(10, True, "1F3864")
+    ws[f"A{r_id - 1}"].font = font(12, True, VERDE_INST)
     items = [("NIT", f'=IF(M0_NIT="","(sin diligenciar)",M0_NIT&"-"&{m0["DV"]})'.replace(m0["DV"], "M0_IDENTIFICACION!" + m0["DV"])),
              ("Razón social", '=IF(M0_RAZON="","(sin diligenciar)",M0_RAZON)'),
              ("Fecha de corte", '=IF(M0_FCORTE="","(sin diligenciar)",M0_FCORTE)'),
@@ -1859,7 +1871,7 @@ def build_m8(ctx):
 
     # ---------- B. Conclusión ----------
     ws[f"A{r_conc - 1}"] = "B. CONCLUSIÓN DE PREVALIDEZ"
-    ws[f"A{r_conc - 1}"].font = font(10, True, "1F3864")
+    ws[f"A{r_conc - 1}"].font = font(12, True, VERDE_INST)
     ws[f"A{r_conc}"] = "Hallazgos severidad Alta"
     ws[f"A{r_conc + 1}"] = "Hallazgos severidad Media"
     ws[f"A{r_conc + 2}"] = "Hallazgos severidad Baja"
@@ -1885,7 +1897,7 @@ def build_m8(ctx):
 
     # ---------- C. Semáforo por módulo y servicio ----------
     ws[f"A{r_mat - 1}"] = "C. SEMÁFORO POR MÓDULO Y SERVICIO"
-    ws[f"A{r_mat - 1}"].font = font(10, True, "1F3864")
+    ws[f"A{r_mat - 1}"].font = font(12, True, VERDE_INST)
     mcols = [("Acueducto", ["Acueducto"]), ("Alcantarillado", ["Alcantarillado"]), ("Aseo", ["Aseo"]),
              ("General / Consolidado", ["General", "Consolidado"])]
     hdr(r_mat, "A", "Módulo")
@@ -1945,7 +1957,7 @@ def build_m8(ctx):
 
     # ---------- F. Catálogo con ocurrencias (se escribe antes que D para tener referencias) ----------
     ws[f"A{r_hal_h - 1}"] = ("E. TABLA DE HALLAZGOS: CATÁLOGO × SERVICIO CON OCURRENCIAS POR VIGENCIA (calculada)")
-    ws[f"A{r_hal_h - 1}"].font = font(10, True, "1F3864")
+    ws[f"A{r_hal_h - 1}"].font = font(12, True, VERDE_INST)
     heads = ["Código", "Módulo", "Servicio", "Descripción", "Norma incumplida", "Severidad", "Acción requerida",
              "Ocurrencias", "2022", "2023", "2024", "2025", "2026", "Vigencias afectadas", "Correlativo"]
     for j, h in enumerate(heads):
@@ -1992,7 +2004,7 @@ def build_m8(ctx):
 
     # ---------- D. Hallazgos presentados (lista compacta) ----------
     ws[f"A{r_pres_h - 1}"] = ("D. HALLAZGOS PRESENTADOS (lista compacta generada automáticamente a partir de la tabla E)")
-    ws[f"A{r_pres_h - 1}"].font = font(10, True, "1F3864")
+    ws[f"A{r_pres_h - 1}"].font = font(12, True, VERDE_INST)
     pheads = ["N°", "Código", "Módulo", "Descripción", "Norma incumplida", "Severidad", "Acción requerida",
               "Ocurrencias", "Servicio", "", "", "", "", "Vigencias afectadas"]
     for j, h in enumerate(pheads):
@@ -2018,7 +2030,7 @@ def build_m8(ctx):
 
     # ---------- F. Completitud ----------
     ws[f"A{r_comp_h - 1}"] = "F. CONTROL DE COMPLETITUD (servicios prestados × módulo × vigencia/periodo)"
-    ws[f"A{r_comp_h - 1}"].font = font(10, True, "1F3864")
+    ws[f"A{r_comp_h - 1}"].font = font(12, True, VERDE_INST)
     for j, h in enumerate(["Módulo", "Servicio", "Vigencia", "Periodo", "Registros", "¿Presta? (M0)", "Estado",
                            "Código"]):
         hdr(r_comp_h, CL(1 + j), h)
@@ -2075,7 +2087,7 @@ def build_m8(ctx):
 
     # ---------- G. Cruces ----------
     ws[f"A{r_cru_h - 1}"] = "G. CRUCES DE CONSISTENCIA ENTRE MÓDULOS (presupuesto vs. subsidios vs. EEFF vs. operativos)"
-    ws[f"A{r_cru_h - 1}"].font = font(10, True, "1F3864")
+    ws[f"A{r_cru_h - 1}"].font = font(12, True, VERDE_INST)
     for j, h in enumerate(["Código", "Cruce", "Servicio", "Vigencia", "Valor A", "Valor B", "Diferencia (A − B)",
                            "Estado", "Código hallazgo"]):
         hdr(r_cru_h, CL(1 + j), h)
@@ -2151,7 +2163,7 @@ def build_m8(ctx):
 def _hdr(ws, r, col, text, fill):
     cc = ws[f"{col}{r}"]
     cc.value = text
-    cc.font = font(8, True, "FFFFFF")
+    cc.font = font(9, True, "FFFFFF")
     cc.fill = fill
     cc.alignment = CENTER
     cc.border = BORDER
@@ -2163,7 +2175,7 @@ def _hdr(ws, r, col, text, fill):
 # ---------------------------------------------------------------------------
 def build_catalogo(ctx):
     ws = ctx.wb.create_sheet("CATALOGO_REGLAS")
-    ws.sheet_properties.tabColor = "404040"
+    ws.sheet_properties.tabColor = VERDE_OSC
     title_block(ctx, ws, "CATÁLOGO DE REGLAS DE PREVALIDACIÓN Y CÓDIGOS DE HALLAZGO",
                 "Cada regla es una fórmula nativa ubicada en la columna indicada. Severidad: Alta → ROJO (rechaza); "
                 "Media/Baja → AMARILLO (observación).", 9)
@@ -2197,7 +2209,7 @@ def build_catalogo(ctx):
     ws.auto_filter.ref = f"A5:I{lr}"
     r = lr + 2
     ws[f"A{r}"] = "TIPOS DE REGLA"
-    ws[f"A{r}"].font = font(10, True, "1F3864")
+    ws[f"A{r}"].font = font(12, True, VERDE_INST)
     tipos = [("Aritmética", "Cuadres, sumas e igualdades contables y tarifarias."),
              ("Regulatoria", "Topes de subsidios, factores de contribución, estándares de indicadores y componentes tarifarios."),
              ("Consistencia", "Presupuesto vs. ejecución vs. estados financieros vs. tarifas vs. SUI y datos operativos."),
@@ -2217,7 +2229,7 @@ def build_catalogo(ctx):
 # ---------------------------------------------------------------------------
 def build_instructivo(ctx):
     ws = ctx.wb.create_sheet("0_INSTRUCTIVO", 0)
-    ws.sheet_properties.tabColor = "0B2545"
+    ws.sheet_properties.tabColor = VERDE_OSC
     title_block(ctx, ws, "HOJA 0 – INSTRUCTIVO", f"Versión {VERSION}. Archivo cerrado: solo las casillas amarillas son editables.", 4)
     set_widths(ws, {"A": 4, "B": 34, "C": 110, "D": 4})
     secciones = [
@@ -2254,7 +2266,7 @@ def build_instructivo(ctx):
             ("Amarillo claro con borde", "Casilla diligenciable (única celda desbloqueada). Al seleccionarla, aparece un "
                                          "mensaje con el tipo de dato, el formato y la norma asociada; el encabezado "
                                          "de la columna tiene una nota con la misma información."),
-            ("Azul claro", "Etiqueta pre-impresa bloqueada (servicio, vigencia, rubro, segmento)."),
+            ("Verde claro", "Etiqueta pre-impresa bloqueada (servicio, vigencia, rubro, segmento)."),
             ("Gris", "Cálculo automático bloqueado (fórmulas visibles para auditoría)."),
             ("Gris oscuro 'N/A'", "Casilla que no aplica al servicio; bloqueada."),
             ("Columnas H-xx", "Reglas de prevalidación: muestran el código de hallazgo cuando la regla se incumple."),
@@ -2336,7 +2348,7 @@ def build_instructivo(ctx):
             if k.startswith("Amarillo"):
                 ws[f"B{r}"].fill = FILL_IN
                 ws[f"B{r}"].border = BORDER_IN
-            elif k == "Azul claro":
+            elif k == "Verde claro":
                 ws[f"B{r}"].fill = FILL_LBL
             elif k == "Gris":
                 ws[f"B{r}"].fill = FILL_CALC
@@ -2629,8 +2641,13 @@ def build(example=False):
     wb._sheets = [wb[n] for n in order]
     if example:
         fill_example(ctx)
+    try:
+        wb._named_styles["Normal"].font = Font(name=FN, size=10)
+    except Exception:
+        pass
     for ws in wb.worksheets:
         ws.sheet_view.zoomScale = 90
+        ws.sheet_view.showGridLines = False
         ws.page_setup.orientation = "landscape"
         ws.page_setup.fitToWidth = 1
         ws.page_setup.fitToHeight = 0

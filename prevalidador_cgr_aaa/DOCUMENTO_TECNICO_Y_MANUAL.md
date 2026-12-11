@@ -17,10 +17,10 @@
 
 ## (a) Estructura del libro hoja por hoja
 
-Convenciones comunes a todas las hojas:
+Convenciones comunes a todas las hojas (letra Arial Narrow; paleta verde institucional definida en las constantes `VERDE_*` del generador):
 
 - **Amarillo claro con borde grueso**: casilla diligenciable. Es la **única** celda desbloqueada.
-- **Azul claro**: etiqueta pre-impresa y bloqueada (servicio, vigencia, rubro, segmento).
+- **Verde claro**: etiqueta pre-impresa y bloqueada (servicio, vigencia, rubro, segmento).
 - **Gris**: cálculo automático bloqueado. Las fórmulas son visibles para que puedan auditarse.
 - **Gris oscuro "N/A"**: no aplica al servicio. Está bloqueada.
 - **Columnas `H-xx`**: cada una es una regla. Muestra el código de hallazgo cuando la regla se incumple y queda vacía cuando se cumple.
